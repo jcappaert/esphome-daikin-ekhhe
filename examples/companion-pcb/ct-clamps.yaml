@@ -26,6 +26,21 @@ esp32:
 logger:
   level: INFO
 
+# D2 / LED1 is active high. GPIO6 must have a single owner; do not also
+# configure it as an output, light, or GPIO switch.
+status_led:
+  pin:
+    number: GPIO6
+    inverted: false
+
+# Keep the unused D1 / LED2 off after setup.
+switch:
+  - platform: gpio
+    id: led2_holdoff
+    internal: true
+    restore_mode: ALWAYS_OFF
+    pin: GPIO7
+
 api:
 
 ota:
