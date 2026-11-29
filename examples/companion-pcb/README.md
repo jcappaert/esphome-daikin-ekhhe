@@ -12,10 +12,9 @@ analog frontend.
 - `factory.yaml`: provisioning image for boards supplied pre-flashed. It starts
   a setup access point, supports captive portal upload, supports Improv over
   USB serial, and keeps RS485 transmit disabled.
-- `minimal.yaml`: normal starting configuration for the companion PCB.
-- [`status-led.yaml`](status-led.yaml): the minimal application with D2/LED1
-  showing ESPHome status, including Wi-Fi connection warnings; D1/LED2 stays off.
-- `ct-clamps.yaml`: companion PCB configuration with the two CT clamp inputs
+- `minimal.yaml`: normal starting configuration for the companion PCB, with
+  D2/LED1 showing Wi-Fi and device status; D1/LED2 stays off.
+- `ct-clamps.yaml`: the same status indication plus the two CT clamp inputs
   enabled.
 
 ## Pin Mapping
@@ -34,8 +33,8 @@ analog frontend.
 `ignore_strapping_warning: true` where that pin is used.
 
 The factory image is intentionally bus-passive. It should be replaced with
-`minimal.yaml`, `status-led.yaml`, `ct-clamps.yaml`, or a user-specific
-configuration before normal operation.
+`minimal.yaml`, `ct-clamps.yaml`, or a user-specific configuration before normal
+operation.
 
 The setup access point in `factory.yaml` is intentionally open for local
 provisioning; do not leave the factory image installed as the normal operating
@@ -43,14 +42,9 @@ firmware.
 
 ## Wi-Fi And Device Status LED
 
-Use [`status-led.yaml`](status-led.yaml) for V1.0.0 or V1.1.0 boards. This
-complete example includes the normal Daikin application configuration. Copy it
-to your ESPHome configuration directory and supply `wifi_ssid` and `wifi_password` in your local `secrets.yaml`, as for
-`minimal.yaml`.
-
-It uses ESPHome's built-in
-[`status_led`](https://esphome.io/components/status_led/) on **D2/LED1, GPIO6,
-active high**, with no custom blinking automation:
+For V1.0.0 and V1.1.0 boards, both `minimal.yaml` and `ct-clamps.yaml` use
+ESPHome's built-in [`status_led`](https://esphome.io/components/status_led/) on
+**D2/LED1, GPIO6, active high**. D1/LED2 is held off after setup.
 
 | D2 behavior | Meaning |
 | --- | --- |
@@ -58,22 +52,11 @@ active high**, with no custom blinking automation:
 | Fast blink | An ESPHome component error, such as a setup failure |
 | Off | No active ESPHome warning or error |
 
-This is a general device-status indicator. Wi-Fi can be connected while D2
-still blinks because Home Assistant/API has not connected. An unlit LED is not
-proof of heat-pump communication or power: it may also mean the board is off.
-D1/LED2 is held off after setup. V0.1.0 had different LED wiring issues and is
-not covered by this example.
+This indicates general ESPHome status. Wi-Fi can be connected while D2 still
+blinks because Home Assistant/API has not connected. It does not confirm
+heat-pump communication. V0.1.0 had different LED wiring issues; remove the
+`status_led` and `led2_holdoff` blocks when adapting these examples for that
+revision.
 
-To add the indicator to an existing `minimal.yaml` or `ct-clamps.yaml` node,
-copy this top-level block:
-
-```yaml
-status_led:
-  pin:
-    number: GPIO6
-    inverted: false
-```
-
-Each pin needs one owner. Remove any existing GPIO6 output, light or switch
-definition first. Use this complete example as a replacement application when
-moving from factory provisioning firmware.
+Each pin needs one owner: remove or replace these LED definitions before using
+GPIO6 or GPIO7 for a different output, light or switch.
